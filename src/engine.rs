@@ -141,6 +141,8 @@ pub struct Layer {
 #[derive(Clone, Debug, Default)]
 pub struct System {
     pub environment: Environment,
+    /// Flag values from before this application's own session file, for variables it set.
+    pub session_base: Environment,
     pub sources: BTreeMap<String, String>,
     pub layers: Vec<Layer>,
     pub notes: Vec<String>,
@@ -163,6 +165,8 @@ pub fn profile_path() -> PathBuf {
 pub fn session_path() -> PathBuf {
     config_dir().join("environment.d/90-amdgpu-tuner.conf")
 }
+const SESSION_BASE: &str = "# base: ";
+const SESSION_SOURCE: &str = "AMDGPU Tuner session file";
 
 impl Profile {
     pub fn load(path: &Path) -> Result<Self, String> {
@@ -207,6 +211,7 @@ impl System {
             this.sources
                 .insert(key.clone(), "Inherited process environment".into());
         }
+        this.mark_session_values(&fs::read_to_string(session_path()).unwrap_or_default());
         let mut dirs = vec![config_dir().join("vulkan/implicit_layer.d")];
         let data_home = env::var_os("XDG_DATA_HOME")
             .map(PathBuf::from)
@@ -324,6 +329,32 @@ impl System {
             }
         }
         this
+    }
+    /// Values this application exported earlier are not system values: label them, and
+    /// remember what each flag list held before the export so it is not written back.
+    fn mark_session_values(&mut self, text: &str) {
+        let mut written = Environment::new();
+        let mut bases = Environment::new();
+        for line in text.lines() {
+            let (target, line) = match line.strip_prefix(SESSION_BASE) {
+                Some(rest) => (&mut bases, rest),
+                None if line.starts_with('#') => continue,
+                None => (&mut written, line),
+            };
+            if let Some((key, value)) = line.split_once('=')
+                && let Some(value) = value.strip_prefix('"').and_then(|v| v.strip_suffix('"'))
+            {
+                target.insert(key.into(), unescape(value));
+            }
+        }
+        for (key, value) in written {
+            if self.environment.get(&key) == Some(&value) {
+                self.sources.insert(key.clone(), SESSION_SOURCE.into());
+                if let Some(base) = bases.remove(&key) {
+                    self.session_base.insert(key, base);
+                }
+            }
+        }
     }
     pub fn setting_available(&self, setting: &Setting) -> bool {
         setting.id != "low-latency"
@@ -476,6 +507,9 @@ impl System {
     }
     /// Only explicitly edited keys are emitted. Unrelated and unknown flags are retained.
     pub fn changes(&self, profile: &Profile) -> EnvironmentChanges {
+        self.changes_from(profile, &self.environment)
+    }
+    fn changes_from(&self, profile: &Profile, base: &Environment) -> EnvironmentChanges {
         let mut output = EnvironmentChanges::default();
         for setting in SETTINGS {
             if !self.setting_available(setting) {
@@ -507,7 +541,7 @@ impl System {
                         output
                             .set
                             .get(setting.variable)
-                            .or_else(|| self.environment.get(setting.variable))
+                            .or_else(|| base.get(setting.variable))
                             .map(String::as_str)
                             .unwrap_or(""),
                     );
@@ -551,7 +585,10 @@ impl System {
         arguments.join(" ")
     }
     pub fn write_session(&self, profile: &Profile, path: &Path) -> Result<(), String> {
-        let changes = self.changes(profile);
+        // A flag list starts from its value before our previous export, not from that export.
+        let mut base = self.environment.clone();
+        base.extend(self.session_base.clone());
+        let changes = self.changes_from(profile, &base);
         let blocked: Vec<_> = changes
             .unset
             .iter()
@@ -572,17 +609,28 @@ impl System {
             };
         }
         let mut content = "# Managed by amdgpu-tuner. Applies to future systemd user sessions.\n# Restore with: amdgpu-tuner --remove-session\n".to_string();
-        for (key, value) in changes.set {
+        let quote = |key: &str, value: &str| -> Result<String, String> {
             // environment.d expands $, so refuse values that cannot be preserved literally.
             if value.contains(['$', '\n', '\r', '\0']) {
                 return Err(format!(
                     "{key}: cannot preserve this value safely in environment.d; use the application launcher instead."
                 ));
             }
-            content.push_str(&format!(
+            Ok(format!(
                 "{key}=\"{}\"\n",
                 value.replace('\\', "\\\\").replace('"', "\\\"")
-            ));
+            ))
+        };
+        for (key, value) in &changes.set {
+            if SETTINGS
+                .iter()
+                .any(|s| s.variable == key && matches!(s.kind, Kind::Flag(_)))
+            {
+                let before = base.get(key).map(String::as_str).unwrap_or("");
+                content.push_str(SESSION_BASE);
+                content.push_str(&quote(key, before)?);
+            }
+            content.push_str(&quote(key, value)?);
         }
         atomic_write(path, &content)
     }
@@ -614,6 +662,20 @@ fn layer_library_present(manifest: &Path, library: &str, search: &[PathBuf]) -> 
     }
     // A relative path with directories is relative to the manifest, not the library search path.
     !library.contains('/') && search.iter().any(|dir| dir.join(path).is_file())
+}
+
+/// Reverses the backslash escaping write_session uses inside double quotes.
+fn unescape(value: &str) -> String {
+    let mut result = String::new();
+    let mut chars = value.chars();
+    while let Some(c) = chars.next() {
+        result.push(if c == '\\' {
+            chars.next().unwrap_or(c)
+        } else {
+            c
+        });
+    }
+    result
 }
 
 /// Manifest keys end up in environment.d, Steam options and Command::env; accept only POSIX names.
@@ -833,6 +895,43 @@ mod tests {
                 .unwrap()
                 .contains("DISABLE_LAYER_MESA_ANTI_LAG=\"1\"")
         );
+        let _ = fs::remove_dir_all(directory);
+    }
+    #[test]
+    fn own_session_values_are_not_written_back() {
+        let directory = env::temp_dir().join(format!("amdgpu-own-session-{}", std::process::id()));
+        let path = directory.join("90.conf");
+        let mut s = system();
+        s.environment
+            .insert("RADV_PERFTEST".into(), "future".into());
+        let both = Profile {
+            overrides: BTreeMap::from([("sam".into(), true), ("nircache".into(), true)]),
+        };
+        s.write_session(&both, &path).unwrap();
+        let text = fs::read_to_string(&path).unwrap();
+        assert!(text.contains("# base: RADV_PERFTEST=\"future\""));
+        // Next login: the exported list is inherited; sam's override is then removed.
+        let mut next = system();
+        next.environment
+            .insert("RADV_PERFTEST".into(), "future,sam,nircache".into());
+        next.mark_session_values(&text);
+        assert_eq!(next.sources["RADV_PERFTEST"], SESSION_SOURCE);
+        let only_nircache = Profile {
+            overrides: BTreeMap::from([("nircache".into(), true)]),
+        };
+        next.write_session(&only_nircache, &path).unwrap();
+        assert!(
+            fs::read_to_string(&path)
+                .unwrap()
+                .contains("\nRADV_PERFTEST=\"future,nircache\"")
+        );
+        // Without a base line (older files) the inherited value is kept as before.
+        let mut old = system();
+        old.environment
+            .insert("RADV_PERFTEST".into(), "x\"y".into());
+        old.mark_session_values("RADV_PERFTEST=\"x\\\"y\"\n");
+        assert_eq!(old.sources["RADV_PERFTEST"], SESSION_SOURCE);
+        assert!(old.session_base.is_empty());
         let _ = fs::remove_dir_all(directory);
     }
     #[test]

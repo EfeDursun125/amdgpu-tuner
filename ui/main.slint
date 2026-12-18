@@ -152,8 +152,8 @@ export component AppWindow inherits MaterialWindow {
                 NavItem { label: "System & sources"; icon: @image-url("icons/system.svg"); active: root.page == 2; clicked => { root.page = 2; } }
                 Rectangle { vertical-stretch: 1; }
                 Rectangle {
-                    height: 120px; border-radius: Metrics.radius; background: MaterialPalette.surface_container;
-                    VerticalLayout {
+                    height: theme-content.min-height; border-radius: Metrics.radius; background: MaterialPalette.surface_container;
+                    theme-content := VerticalLayout {
                         padding: 20px; spacing: 8px;
                         Label { text: "Detected Theme:"; font-size: 10px; font-weight: 600; color: MaterialPalette.primary; }
                         Label { text: root.theme-name; font-size: 13px; wrap: word-wrap; }
@@ -185,7 +185,7 @@ export component AppWindow inherits MaterialWindow {
                             Label { text: root.summary; min-height: self.preferred-height; font-size: 12px; color: MaterialPalette.on_primary_container; wrap: word-wrap; }
                         }
                         Label { text: root.manual-count + ""; width: 42px; font-size: 32px; horizontal-alignment: right; color: MaterialPalette.on_primary_container; }
-                        Label { text: "manual\noverrides"; width: 58px; font-size: 11px; color: MaterialPalette.on_primary_container; }
+                        Label { text: "manual\noverrides"; width: self.preferred-width; font-size: 11px; color: MaterialPalette.on_primary_container; }
                     }
                 }
                 if root.page == 0 : TextField {

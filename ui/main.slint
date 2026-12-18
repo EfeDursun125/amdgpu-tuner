@@ -55,7 +55,7 @@ component SettingCard inherits Rectangle {
             Rectangle {
                 width: inherit-button.width; height: 32px;
                 inherit-button := ActionButton {
-                    y: 6px; height: 32px;
+                    height: 32px;
                     text: root.data.manual ? "Use system" : "System";
                     enabled: root.data.manual;
                     clicked => { root.inherit(); }
@@ -65,14 +65,14 @@ component SettingCard inherits Rectangle {
             Rectangle {
                 width: 52px; height: 32px;
                 control := Switch {
-                    y: 6px; width: 52px; height: 32px;
+                    width: 52px; height: 32px;
                     visible: root.data.known;
                     checked: root.data.checked;
                     accessible-label: root.data.title;
                     checked-state-changed(value) => { if value != root.data.checked { root.toggle(value); } }
                 }
                 Rectangle {
-                    y: 6px; width: 52px; height: 32px; border-radius: 16px;
+                    width: 52px; height: 32px; border-radius: 16px;
                     visible: !root.data.known;
                     accessible-role: button;
                     accessible-label: root.data.title + " · automatic, activate to enable";

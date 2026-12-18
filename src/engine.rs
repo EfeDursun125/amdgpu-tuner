@@ -520,6 +520,7 @@ impl System {
             };
             let value = match setting.kind {
                 Kind::Layer(name) => {
+                    let mut value = if on { "1" } else { "0" }.to_string();
                     if let Some(layer) = self.layers.iter().find(|l| l.name == name) {
                         for key in layer.disable.keys() {
                             // Vulkan Loader checks presence, not the manifest's value.
@@ -530,8 +531,18 @@ impl System {
                                 output.set.insert(key.clone(), "1".into());
                             }
                         }
+                        // The loader enables the layer only on the manifest's exact value.
+                        if on {
+                            for (key, expected) in &layer.enable {
+                                if key == setting.variable {
+                                    value = expected.clone();
+                                } else {
+                                    output.set.insert(key.clone(), expected.clone());
+                                }
+                            }
+                        }
                     }
-                    if on { "1" } else { "0" }.into()
+                    value
                 }
                 Kind::Bool => if on { "true" } else { "false" }.into(),
                 Kind::Vblank => if on { "3" } else { "0" }.into(),
@@ -788,6 +799,21 @@ mod tests {
             s.read(&SETTINGS[0], &Profile::default()).checked,
             Some(false)
         );
+    }
+    #[test]
+    fn layer_on_uses_the_manifest_enable_value() {
+        let mut s = system();
+        s.layers[0].enable = Environment::from([
+            ("ENABLE_LAYER_MESA_ANTI_LAG".into(), "yes".into()),
+            ("OTHER_ENABLE".into(), "on".into()),
+        ]);
+        let on = Profile {
+            overrides: BTreeMap::from([("anti-lag".into(), true)]),
+        };
+        let changes = s.changes(&on);
+        assert_eq!(changes.set["ENABLE_LAYER_MESA_ANTI_LAG"], "yes");
+        assert_eq!(changes.set["OTHER_ENABLE"], "on");
+        assert_eq!(s.read(&SETTINGS[0], &on).checked, Some(true));
     }
     #[test]
     fn manifest_keys_must_be_variable_names() {

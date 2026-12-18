@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 — 2026-12-18
 
+- Polish the interface: cards line up with the header and footer, setting controls sit centred on their titles, card padding and button padding are even, the page selector slides between pages, and the window cross-fades when the KDE palette changes. Motion follows Plasma's animation speed.
+- Explain that `ENABLE_LAYER_MESA_ANTI_LAG` does nothing without Mesa's separate anti-lag layer; Mesa 26.3+ RADV supports `VK_AMD_anti_lag` without it.
+- Read `mesa_glthread` as Mesa does: only `true` and `false` count, other values are shown as invalid.
+- Open the window with no overrides, and say why, when `profile.json` cannot be read.
+- Ignore layer manifest variable names that are not valid shell names, and remove temporary files after a failed write.
 - Remove the Graphics Pipeline Library (`RADV_PERFTEST=gpl`) and memory fault (`RADV_DEBUG=nomemfault`) controls: current Mesa documents neither flag. Saved overrides for them are kept but no longer exported.
 - Label values inherited from the application's own session file, and stop writing a flag back into that file after its override was removed.
 - Enable a Vulkan layer with the value from its manifest's `enable_environment`, instead of always `1`.

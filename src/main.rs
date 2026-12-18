@@ -102,7 +102,7 @@ fn update(ui: &AppWindow, state: &State) {
             ));
         }
     }
-    report.push_str("SCOPE\nThese values describe the environment inherited by applications launched here. Other games or Steam may have a different environment. Refresh cannot change this process's inherited environment.\n\nTurning off RADV_PERFTEST / RADV_DEBUG / RADV_EXPERIMENTAL flags only removes the selected flag; it does not force off a driver default. Unknown flags are preserved.\n\nSOURCES\nhttps://docs.mesa3d.org/envvars.html\nhttps://material.slint.dev/getting-started/\n");
+    report.push_str("SCOPE\nThese values describe the environment inherited by applications launched here. Other games or Steam may have a different environment. Refresh cannot change this process's inherited environment.\n\nTurning off RADV_PERFTEST / RADV_EXPERIMENTAL flags only removes the selected flag; it does not force off a driver default. Unknown flags are preserved.\n\nSOURCES\nhttps://docs.mesa3d.org/envvars.html\nhttps://material.slint.dev/getting-started/\n");
     report.push_str(&format!("\nLICENSE\nAMDGPU Tuner · {COPYRIGHT}\nGNU GPL version 3 only · Without any warranty\nFull terms: amdgpu-tuner --license\n"));
     for note in &state.system.notes {
         report.push_str(&format!("\n{note}\n"));

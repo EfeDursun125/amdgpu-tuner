@@ -77,14 +77,6 @@ pub static SETTINGS: &[Setting] = &[
         description: "Threaded OpenGL command processing. Defaults depend on driver and game profiles.",
     },
     Setting {
-        id: "nomemfault",
-        title: "Skip memory fault checks",
-        variable: "RADV_DEBUG",
-        kind: Kind::Flag("nomemfault"),
-        group: 1,
-        description: "Request nomemfault. A debug flag with driver-version-dependent support.",
-    },
-    Setting {
         id: "vrs",
         title: "Variable rate shading · 2×2",
         variable: "RADV_FORCE_VRS",
@@ -99,14 +91,6 @@ pub static SETTINGS: &[Setting] = &[
         kind: Kind::Flag("dccmsaa"),
         group: 1,
         description: "Request dccmsaa. An absent flag does not mean the feature is disabled.",
-    },
-    Setting {
-        id: "gpl",
-        title: "Graphics Pipeline Library",
-        variable: "RADV_PERFTEST",
-        kind: Kind::Flag("gpl"),
-        group: 1,
-        description: "Request gpl. Modern RADV versions may enable this automatically.",
     },
     Setting {
         id: "sam",
@@ -773,17 +757,17 @@ mod tests {
     fn flags_preserve_unknowns_and_other_overrides() {
         let mut s = system();
         s.environment
-            .insert("RADV_PERFTEST".into(), "future,gpl,sam".into());
+            .insert("RADV_PERFTEST".into(), "future,nircache,sam".into());
         let p = Profile {
             overrides: BTreeMap::from([
-                ("gpl".into(), false),
+                ("nircache".into(), false),
                 ("dccmsaa".into(), true),
-                ("nircache".into(), true),
+                ("nggc".into(), true),
             ]),
         };
         assert_eq!(
             s.changes(&p).set["RADV_PERFTEST"],
-            "future,sam,dccmsaa,nircache"
+            "future,sam,dccmsaa,nggc"
         );
         assert!(!s.changes(&p).set.contains_key("mesa_glthread"));
     }

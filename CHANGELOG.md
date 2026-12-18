@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Remove the Graphics Pipeline Library (`RADV_PERFTEST=gpl`) and memory fault (`RADV_DEBUG=nomemfault`) controls: current Mesa documents neither flag. Saved overrides for them are kept but no longer exported.
+
 ## 0.1.2 — 2026-11-06
 
 - Allow Anti-Lag and Low Latency Layer session settings when their disable variables are absent, while protecting sessions that inherit a disable variable.

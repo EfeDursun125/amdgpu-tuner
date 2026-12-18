@@ -10,7 +10,7 @@
 - Uses **Automatic / unknown** when the driver's internal default cannot be determined. An unset value is never presented as proof that a feature is disabled. Click `?` to request enabling it; then use the switch to disable the request.
 - **Use system** removes a manual override. **System & sources** shows inherited values and manifest paths.
 - Other processes, including Steam, may inherit different values. systemd's environment and shell configuration files are not merged into the running process and represented as active. Refresh cannot change this process's startup environment.
-- Disabling an item in `RADV_PERFTEST`, `RADV_DEBUG` or `RADV_EXPERIMENTAL` removes only that flag. It does not force a driver's default optimization off. Unrelated flags are preserved; unsupported flags may be ignored by the driver.
+- Disabling an item in `RADV_PERFTEST` or `RADV_EXPERIMENTAL` removes only that flag. It does not force a driver's default optimization off. Unrelated flags are preserved; unsupported flags may be ignored by the driver.
 - `vblank_mode`: on is `3`, off is `0`. Existing `1` / `2` values are labeled accurately. This affects OpenGL, not Vulkan presentation.
 - `RADV_FORCE_VRS`: on is `2x2`, off is `1x1`. Existing `2x1` / `1x2` values remain visible. A `RADV_FORCE_VRS_CONFIG_FILE` can take precedence.
 

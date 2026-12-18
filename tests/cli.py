@@ -39,9 +39,9 @@ with tempfile.TemporaryDirectory(prefix="amdgpu-tuner-cli-") as directory:
         assert "LOW_LATENCY_LAYER: Off" in run("--inspect")
     path = Path(directory) / "amdgpu-tuner/profile.json"
     path.parent.mkdir()
-    overrides = {"anti-lag": True, "low-latency": True, "glthread": True, "vsync": False, "gpl": False, "sam": True}
+    overrides = {"anti-lag": True, "low-latency": True, "glthread": True, "vsync": False, "nircache": False, "sam": True}
     path.write_text(json.dumps({"overrides": overrides}))
-    env["RADV_PERFTEST"] = "future,gpl"
+    env["RADV_PERFTEST"] = "future,nircache"
     assert "ENABLE_LAYER_MESA_ANTI_LAG: On" in run("--inspect")
     probe = ["python3", "-c", "import os,json; print(json.dumps(dict(os.environ)))"]
     for value in ["1", "0", "", "unexpected"]:

@@ -13,7 +13,7 @@ A Linux desktop application for **Mesa and RADV environment profiles**, built wi
 
 - Shows inherited environment values and their sources. Unknown driver defaults remain **Automatic / unknown**, rather than being presented as disabled.
 - Per-setting overrides with **Use system** to restore inheritance.
-- Mesa Anti-Lag, OpenGL VSync / threading, VRS, RADV debug/performance and experimental flag requests.
+- Mesa Anti-Lag, OpenGL VSync / threading, VRS, RADV performance and experimental flag requests.
 - Shows **Low Latency Layer** only when the Korthos layer manifest and its referenced library are present.
 - Launch commands with overrides, copy Steam launch options, or export an `environment.d` file for a future user session.
 - Animated switches, text-sized buttons, and live KDE palette / font-family updates. Other desktops use Slint's light/dark detection and Material colors.

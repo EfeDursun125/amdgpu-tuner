@@ -396,23 +396,20 @@ impl System {
                 }
             }
             Kind::Bool => {
-                let state = value.and_then(|v| match v.to_ascii_lowercase().as_str() {
-                    "1" | "true" | "yes" => Some(true),
-                    "0" | "false" | "no" => Some(false),
+                // Mesa's driconf parser accepts only "true" and "false"; anything else is ignored.
+                let state = value.and_then(|v| match v.as_str() {
+                    "true" => Some(true),
+                    "false" => Some(false),
                     _ => None,
                 });
                 Reading {
                     checked: state,
-                    label: state
-                        .map(|s| {
-                            if s {
-                                "On · environment"
-                            } else {
-                                "Off · environment"
-                            }
-                            .into()
-                        })
-                        .unwrap_or_else(|| "Automatic / unknown".into()),
+                    label: match (state, value) {
+                        (Some(true), _) => "On · environment".into(),
+                        (Some(false), _) => "Off · environment".into(),
+                        (None, Some(_)) => "Invalid value · ignored by Mesa".into(),
+                        (None, None) => "Automatic / unknown".into(),
+                    },
                     source: format!(
                         "{base_source} · {}",
                         value
@@ -724,6 +721,23 @@ mod tests {
             s.read(&SETTINGS[0], &Profile::default()).checked,
             Some(false)
         );
+    }
+    #[test]
+    fn glthread_accepts_only_driconf_booleans() {
+        let mut s = system();
+        for (value, expected) in [
+            ("true", Some(true)),
+            ("false", Some(false)),
+            ("1", None),
+            ("yes", None),
+        ] {
+            s.environment.insert("mesa_glthread".into(), value.into());
+            assert_eq!(
+                s.read(&SETTINGS[3], &Profile::default()).checked,
+                expected,
+                "{value}"
+            );
+        }
     }
     #[test]
     fn flags_preserve_unknowns_and_other_overrides() {

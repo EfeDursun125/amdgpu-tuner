@@ -33,7 +33,9 @@ component NavItem inherits Rectangle {
     callback clicked;
     height: 52px;
     border-radius: Metrics.button-radius;
-    background: active ? MaterialPalette.secondary_container : touch.has-hover ? MaterialPalette.surface_container_high : transparent;
+    // The active item's pill is drawn once by the window and glides between items.
+    background: !root.active && touch.has-hover ? MaterialPalette.surface_container_high : transparent;
+    animate background { duration: Motion.fast; }
     Image { x: 20px; y: (root.height - self.height) / 2; width: 24px; height: 24px; source: root.icon; image-fit: contain; colorize: root.active ? MaterialPalette.on_secondary_container : MaterialPalette.on_surface_variant; }
     Label { x: 56px; y: 0px; width: root.width - 76px; height: root.height; text: root.label; font-size: 13px; font-weight: root.active ? 600 : 400; color: root.active ? MaterialPalette.on_secondary_container : MaterialPalette.on_surface_variant; }
     accessible-role: button;
@@ -119,6 +121,7 @@ export component AppWindow inherits MaterialWindow {
     in property <bool> dirty;
     in property <int> manual-count;
     in-out property <int> page: 0;
+    property <int> nav-from: 0;
     in-out property <string> command;
     in-out property <string> query;
     out property <length> save-control-width: save-control.width;
@@ -138,6 +141,20 @@ export component AppWindow inherits MaterialWindow {
         spacing: 0px;
         Rectangle {
             width: 240px; background: MaterialPalette.surface_container_low; animate background { duration: Motion.theme; }
+            // ui-polish tap pill glide: the edge on the side of travel leads, the other trails.
+            nav-pill := Rectangle {
+                property <length> top: nav-tuning.y + root.page * (nav-launch.y - nav-tuning.y);
+                property <bool> down: root.page > root.nav-from;
+                property <length> t: self.top;
+                property <length> b: self.top + nav-tuning.height;
+                animate t { duration: nav-pill.down ? Motion.medium : Motion.fast; easing: cubic-bezier(0.2, 0, 0, 1); }
+                animate b { duration: nav-pill.down ? Motion.fast : Motion.medium; easing: cubic-bezier(0.2, 0, 0, 1); }
+                x: nav-tuning.x; width: nav-tuning.width;
+                y: self.t; height: self.b - self.t;
+                border-radius: Metrics.button-radius;
+                background: MaterialPalette.secondary_container;
+                animate background { duration: Motion.theme; }
+            }
             VerticalLayout {
                 padding: 16px; spacing: 8px;
                 Rectangle {
@@ -150,9 +167,9 @@ export component AppWindow inherits MaterialWindow {
                     Label { x: 56px; y: 20px; width: parent.width - 72px; height: 24px; text: "AMDGPU"; font-size: 19px; font-weight: 700; }
                     Label { x: 56px; y: 44px; width: parent.width - 72px; height: 16px; text: "T U N E R"; font-size: 10px; color: MaterialPalette.on_surface_variant; }
                 }
-                NavItem { label: "Tuning"; icon: @image-url("icons/tuning.svg"); active: root.page == 0; clicked => { root.page = 0; } }
-                NavItem { label: "Launch & apply"; icon: @image-url("icons/launch.svg"); active: root.page == 1; clicked => { root.page = 1; } }
-                NavItem { label: "System & sources"; icon: @image-url("icons/system.svg"); active: root.page == 2; clicked => { root.page = 2; } }
+                nav-tuning := NavItem { label: "Tuning"; icon: @image-url("icons/tuning.svg"); active: root.page == 0; clicked => { root.nav-from = root.page; root.page = 0; } }
+                nav-launch := NavItem { label: "Launch & apply"; icon: @image-url("icons/launch.svg"); active: root.page == 1; clicked => { root.nav-from = root.page; root.page = 1; } }
+                nav-system := NavItem { label: "System & sources"; icon: @image-url("icons/system.svg"); active: root.page == 2; clicked => { root.nav-from = root.page; root.page = 2; } }
                 Rectangle { vertical-stretch: 1; }
                 Rectangle {
                     height: theme-content.min-height; border-radius: Metrics.radius; background: MaterialPalette.surface_container; animate background { duration: Motion.theme; }

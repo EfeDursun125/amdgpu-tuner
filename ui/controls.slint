@@ -22,11 +22,14 @@ export component ActionButton inherits Rectangle {
     in property <bool> enabled: true;
     // 0 = text, 1 = filled, 2 = outline, 3 = tonal.
     in property <int> kind;
+    // Inside a card, pass half the card's radius (ui-polish nested corners).
+    in property <length> radius: Metrics.button-radius;
     callback clicked;
-    width: max(64px, caption.preferred-width + 24px);
+    // 14px sides match the visible gap above 14px capitals in a 40px button.
+    width: max(64px, caption.preferred-width + 28px);
     horizontal-stretch: 0;
     height: Metrics.button-height;
-    border-radius: min(Metrics.button-radius, self.height / 2);
+    border-radius: min(root.radius, self.height / 2);
     border-width: root.kind == 2 ? 1px : 0px;
     border-color: root.enabled ? MaterialPalette.outline : MaterialPalette.outline_variant;
     background: root.kind == 1 ? (root.enabled ? MaterialPalette.primary : MaterialPalette.on_surface.with_alpha(12%)) : root.kind == 3 ? MaterialPalette.secondary_container : transparent;
@@ -46,7 +49,7 @@ export component ActionButton inherits Rectangle {
         clicked => { root.clicked(); }
     }
     caption := MaterialText {
-        x: 12px; y: -1px; width: root.width - 24px; height: root.height;
+        x: 14px; y: 0px; width: root.width - 28px; height: root.height;
         text: root.text;
         style: MaterialTypography.label_large;
         color: root.foreground;

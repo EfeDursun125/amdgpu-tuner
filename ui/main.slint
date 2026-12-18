@@ -56,7 +56,7 @@ component SettingCard inherits Rectangle {
             Rectangle {
                 width: inherit-button.width; height: 32px;
                 inherit-button := ActionButton {
-                    height: 32px;
+                    height: 32px; radius: Metrics.radius / 2;
                     text: root.data.manual ? "Use system" : "System";
                     enabled: root.data.manual;
                     clicked => { root.inherit(); }
@@ -236,7 +236,7 @@ export component AppWindow inherits MaterialWindow {
                                 launch-content := VerticalLayout { padding: Metrics.inset; padding-top: Metrics.title-inset; spacing: Metrics.gap;
                                     SectionTitle { number: "01"; text: "Launch with this profile"; }
                                     TextField { height: 80px; text <=> root.command; label: "Command and arguments · e.g. vkcube"; supporting-text: "No shell is executed. Quote paths containing spaces."; accepted(text) => { root.launch-command(text); } }
-                                    HorizontalLayout { height: 40px; Rectangle {} ActionButton { kind: 1; text: "Launch"; clicked => { root.launch-command(root.command); } } }
+                                    HorizontalLayout { height: 40px; Rectangle {} ActionButton { radius: Metrics.radius / 2; kind: 1; text: "Launch"; clicked => { root.launch-command(root.command); } } }
                                 }
                             }
                             Rectangle {
@@ -244,7 +244,7 @@ export component AppWindow inherits MaterialWindow {
                                 steam-content := VerticalLayout { padding: Metrics.inset; padding-top: Metrics.title-inset; spacing: Metrics.gap;
                                     SectionTitle { number: "02"; text: "Steam launch options"; }
                                     TextField { height: 56px; text: root.steam-line; read-only: true; label: "Game → Properties → Launch options"; }
-                                    HorizontalLayout { height: 40px; spacing: Metrics.gap; Label { text: "Only manual overrides are exported."; font-size: 12px; color: MaterialPalette.on_surface_variant; } ActionButton { kind: 3; text: "Copy"; clicked => { root.copy-steam(); } } }
+                                    HorizontalLayout { height: 40px; spacing: Metrics.gap; Label { text: "Only manual overrides are exported."; font-size: 12px; color: MaterialPalette.on_surface_variant; } ActionButton { radius: Metrics.radius / 2; kind: 3; text: "Copy"; clicked => { root.copy-steam(); } } }
                                 }
                             }
                             Rectangle {
@@ -252,7 +252,7 @@ export component AppWindow inherits MaterialWindow {
                                 session-content := VerticalLayout { padding: Metrics.inset; padding-top: Metrics.title-inset; spacing: Metrics.gap;
                                     SectionTitle { number: "03"; text: "Apply to your user session"; }
                                     Label { text: "Writes ~/.config/environment.d/90-amdgpu-tuner.conf for the next systemd user session. If a Vulkan layer's disable variable is inherited, use Launch or Steam options to remove it. Desktop propagation depends on the session manager. Running games are unchanged."; wrap: word-wrap; color: MaterialPalette.on_surface_variant; min-height: max(60px, self.preferred-height); }
-                                    HorizontalLayout { height: 40px; spacing: Metrics.gap; ActionButton { kind: 2; text: "Remove session file"; clicked => { root.remove-session(); } } Rectangle {} ActionButton { kind: 1; text: "Apply to session"; clicked => { root.apply-session(); } } }
+                                    HorizontalLayout { height: 40px; spacing: Metrics.gap; ActionButton { radius: Metrics.radius / 2; kind: 2; text: "Remove session file"; clicked => { root.remove-session(); } } Rectangle {} ActionButton { radius: Metrics.radius / 2; kind: 1; text: "Apply to session"; clicked => { root.apply-session(); } } }
                                 }
                             }
                         }

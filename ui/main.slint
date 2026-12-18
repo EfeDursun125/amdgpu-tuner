@@ -193,76 +193,88 @@ export component AppWindow inherits MaterialWindow {
                     label: "Search settings"; text <=> root.query;
                     supporting-text: "? = automatic / unknown. Click to override; Use system resets.";
                 }
-                if root.page == 0 : ScrollView {
+                // The scroll bar sits in the outer margin, so scrolled cards line up with the header and footer.
+                if root.page == 0 : Rectangle {
                     vertical-stretch: 1;
-                    horizontal-scrollbar-policy: always-off;
-                    VerticalLayout {
-                        spacing: 0px;
-                        for setting[index] in root.settings : VerticalLayout {
+                    ScrollView {
+                        x: 0px; y: 0px; width: parent.width + Metrics.scroll-gutter; height: parent.height;
+                        horizontal-scrollbar-policy: always-off;
+                        VerticalLayout {
                             spacing: 0px;
-                            padding-bottom: setting.available && root.matches(setting.title, setting.variable, root.query) ? 12px : 0px;
-                            if root.query == "" && (index == 0 || index == 4 || index == 11) : Rectangle {
-                                height: 32px;
-                                Label {
-                                    x: Metrics.inset; y: 0px; width: parent.width - 2 * Metrics.inset; height: parent.height;
-                                    text: index == 0 ? "LATENCY & OPENGL" : index == 4 ? "RADV · VULKAN" : "EXPERIMENTAL";
-                                    font-size: 11px; font-weight: 600; color: MaterialPalette.primary;
+                            for setting[index] in root.settings : VerticalLayout {
+                                spacing: 0px;
+                                padding-bottom: setting.available && root.matches(setting.title, setting.variable, root.query) ? 12px : 0px;
+                                if root.query == "" && (index == 0 || index == 4 || index == 11) : Rectangle {
+                                    height: 32px;
+                                    Label {
+                                        x: Metrics.inset; y: 0px; width: parent.width - 2 * Metrics.inset; height: parent.height;
+                                        text: index == 0 ? "LATENCY & OPENGL" : index == 4 ? "RADV · VULKAN" : "EXPERIMENTAL";
+                                        font-size: 11px; font-weight: 600; color: MaterialPalette.primary;
+                                    }
+                                }
+                                if setting.available && root.matches(setting.title, setting.variable, root.query) : SettingCard {
+                                    data: setting;
+                                    toggle(value) => { root.toggle-setting(index, value); }
+                                    inherit => { root.inherit-setting(index); }
                                 }
                             }
-                            if setting.available && root.matches(setting.title, setting.variable, root.query) : SettingCard {
-                                data: setting;
-                                toggle(value) => { root.toggle-setting(index, value); }
-                                inherit => { root.inherit-setting(index); }
+                        }
+                    }
+                }
+                if root.page == 1 : Rectangle {
+                    vertical-stretch: 1;
+                    ScrollView {
+                        x: 0px; y: 0px; width: parent.width + Metrics.scroll-gutter; height: parent.height;
+                        horizontal-scrollbar-policy: always-off;
+                        content-height: max(self.visible-height, launch-page.min-height);
+                        launch-page := VerticalLayout {
+                            alignment: start;
+                            spacing: Metrics.gap;
+                            Rectangle {
+                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; height: launch-content.min-height;
+                                launch-content := VerticalLayout { padding: Metrics.inset; spacing: Metrics.gap;
+                                    SectionTitle { number: "01"; text: "Launch with this profile"; }
+                                    TextField { height: 80px; text <=> root.command; label: "Command and arguments · e.g. vkcube"; supporting-text: "No shell is executed. Quote paths containing spaces."; accepted(text) => { root.launch-command(text); } }
+                                    HorizontalLayout { height: 40px; Rectangle {} ActionButton { kind: 1; text: "Launch"; clicked => { root.launch-command(root.command); } } }
+                                }
+                            }
+                            Rectangle {
+                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; height: steam-content.min-height;
+                                steam-content := VerticalLayout { padding: Metrics.inset; spacing: Metrics.gap;
+                                    SectionTitle { number: "02"; text: "Steam launch options"; }
+                                    TextField { height: 56px; text: root.steam-line; read-only: true; label: "Game → Properties → Launch options"; }
+                                    HorizontalLayout { height: 40px; spacing: Metrics.gap; Label { text: "Only manual overrides are exported."; font-size: 12px; color: MaterialPalette.on_surface_variant; } ActionButton { kind: 3; text: "Copy"; clicked => { root.copy-steam(); } } }
+                                }
+                            }
+                            Rectangle {
+                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; height: session-content.min-height;
+                                session-content := VerticalLayout { padding: Metrics.inset; spacing: Metrics.gap;
+                                    SectionTitle { number: "03"; text: "Apply to your user session"; }
+                                    Label { text: "Writes ~/.config/environment.d/90-amdgpu-tuner.conf for the next systemd user session. If a Vulkan layer's disable variable is inherited, use Launch or Steam options to remove it. Desktop propagation depends on the session manager. Running games are unchanged."; wrap: word-wrap; color: MaterialPalette.on_surface_variant; min-height: max(60px, self.preferred-height); }
+                                    HorizontalLayout { height: 40px; spacing: Metrics.gap; ActionButton { kind: 2; text: "Remove session file"; clicked => { root.remove-session(); } } Rectangle {} ActionButton { kind: 1; text: "Apply to session"; clicked => { root.apply-session(); } } }
+                                }
                             }
                         }
                     }
                 }
-                if root.page == 1 : ScrollView {
-                    horizontal-scrollbar-policy: always-off;
-                    content-height: max(self.visible-height, launch-page.min-height);
-                    launch-page := VerticalLayout {
-                        alignment: start;
-                        spacing: Metrics.gap;
-                        Rectangle {
-                            border-radius: Metrics.radius; background: MaterialPalette.surface_container; height: launch-content.min-height;
-                            launch-content := VerticalLayout { padding: Metrics.inset; spacing: Metrics.gap;
-                                SectionTitle { number: "01"; text: "Launch with this profile"; }
-                                TextField { height: 80px; text <=> root.command; label: "Command and arguments · e.g. vkcube"; supporting-text: "No shell is executed. Quote paths containing spaces."; accepted(text) => { root.launch-command(text); } }
-                                HorizontalLayout { height: 40px; Rectangle {} ActionButton { kind: 1; text: "Launch"; clicked => { root.launch-command(root.command); } } }
+                if root.page == 2 : Rectangle {
+                    vertical-stretch: 1;
+                    ScrollView {
+                        x: 0px; y: 0px; width: parent.width + Metrics.scroll-gutter; height: parent.height;
+                        horizontal-scrollbar-policy: always-off;
+                        VerticalLayout { spacing: 16px;
+                            Rectangle {
+                                height: info-content.min-height; border-radius: Metrics.radius; background: MaterialPalette.primary_container;
+                                info-content := VerticalLayout { padding: Metrics.inset; spacing: 8px;
+                                    Label { height: 28px; text: "Unset does not mean off"; font-size: 20px; color: MaterialPalette.on_primary_container; }
+                                    Label { text: "Driver defaults, hardware, drirc and game profiles can affect behavior. Requesting a flag does not prove a feature is active."; wrap: word-wrap; color: MaterialPalette.on_primary_container; min-height: max(40px, self.preferred-height); }
+                                }
                             }
-                        }
-                        Rectangle {
-                            border-radius: Metrics.radius; background: MaterialPalette.surface_container; height: steam-content.min-height;
-                            steam-content := VerticalLayout { padding: Metrics.inset; spacing: Metrics.gap;
-                                SectionTitle { number: "02"; text: "Steam launch options"; }
-                                TextField { height: 56px; text: root.steam-line; read-only: true; label: "Game → Properties → Launch options"; }
-                                HorizontalLayout { height: 40px; spacing: Metrics.gap; Label { text: "Only manual overrides are exported."; font-size: 12px; color: MaterialPalette.on_surface_variant; } ActionButton { kind: 3; text: "Copy"; clicked => { root.copy-steam(); } } }
+                            Rectangle {
+                                height: report.preferred-height + 2 * Metrics.inset;
+                                border-radius: Metrics.radius; background: MaterialPalette.surface_container;
+                                report := Text { x: Metrics.inset; y: Metrics.inset; width: parent.width - 2 * Metrics.inset; height: self.preferred-height; text: root.environment-report; wrap: word-wrap; color: MaterialPalette.on_surface_variant; font-size: 13px; }
                             }
-                        }
-                        Rectangle {
-                            border-radius: Metrics.radius; background: MaterialPalette.surface_container; height: session-content.min-height;
-                            session-content := VerticalLayout { padding: Metrics.inset; spacing: Metrics.gap;
-                                SectionTitle { number: "03"; text: "Apply to your user session"; }
-                                Label { text: "Writes ~/.config/environment.d/90-amdgpu-tuner.conf for the next systemd user session. If a Vulkan layer's disable variable is inherited, use Launch or Steam options to remove it. Desktop propagation depends on the session manager. Running games are unchanged."; wrap: word-wrap; color: MaterialPalette.on_surface_variant; min-height: max(60px, self.preferred-height); }
-                                HorizontalLayout { height: 40px; spacing: Metrics.gap; ActionButton { kind: 2; text: "Remove session file"; clicked => { root.remove-session(); } } Rectangle {} ActionButton { kind: 1; text: "Apply to session"; clicked => { root.apply-session(); } } }
-                            }
-                        }
-                    }
-                }
-                if root.page == 2 : ScrollView {
-                    horizontal-scrollbar-policy: always-off;
-                    VerticalLayout { spacing: 16px;
-                        Rectangle {
-                            height: info-content.min-height; border-radius: Metrics.radius; background: MaterialPalette.primary_container;
-                            info-content := VerticalLayout { padding: Metrics.inset; spacing: 8px;
-                                Label { height: 28px; text: "Unset does not mean off"; font-size: 20px; color: MaterialPalette.on_primary_container; }
-                                Label { text: "Driver defaults, hardware, drirc and game profiles can affect behavior. Requesting a flag does not prove a feature is active."; wrap: word-wrap; color: MaterialPalette.on_primary_container; min-height: max(40px, self.preferred-height); }
-                            }
-                        }
-                        Rectangle {
-                            height: report.preferred-height + 2 * Metrics.inset;
-                            border-radius: Metrics.radius; background: MaterialPalette.surface_container;
-                            report := Text { x: Metrics.inset; y: Metrics.inset; width: parent.width - 2 * Metrics.inset; height: self.preferred-height; text: root.environment-report; wrap: word-wrap; color: MaterialPalette.on_surface_variant; font-size: 13px; }
                         }
                     }
                 }

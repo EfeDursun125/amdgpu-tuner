@@ -133,7 +133,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     let system = System::detect();
-    let profile = Profile::load(&engine::profile_path())?;
+    let loaded = Profile::load(&engine::profile_path());
+    let gui = matches!(
+        args.first().map(String::as_str),
+        None | Some("--screenshot" | "--ui-smoke-test")
+    );
+    // The window must still open when profile.json is damaged; the CLI keeps failing loudly.
+    let (profile, load_error) = match loaded {
+        Ok(profile) => (profile, None),
+        Err(e) if gui => (Profile::default(), Some(e)),
+        Err(e) => return Err(e.into()),
+    };
     match args.first().map(String::as_str) {
         Some("--inspect") => {
             for setting in SETTINGS {
@@ -181,6 +191,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Ready. Save a profile, launch an application, or apply overrides to a future session."
             .into(),
     );
+    if let Some(e) = load_error {
+        ui.set_status(
+            format!("{e}. Starting with no overrides; Save profile replaces the file.").into(),
+        );
+    }
     update(&ui, &state.borrow());
     theme::apply(&ui);
     if args.first().is_some_and(|s| s == "--screenshot") && args.len() >= 3 {

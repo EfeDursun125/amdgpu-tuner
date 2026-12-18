@@ -199,8 +199,16 @@ pub fn atomic_write(path: &Path, text: &str) -> Result<(), String> {
     let parent = path.parent().ok_or("Invalid file path")?;
     fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     let temp = parent.join(format!(".amdgpu-tuner-{}.tmp", std::process::id()));
-    fs::write(&temp, text).map_err(|e| e.to_string())?;
-    fs::rename(&temp, path).map_err(|e| e.to_string())
+    let result = (|| {
+        let mut file = fs::File::create(&temp)?;
+        std::io::Write::write_all(&mut file, text.as_bytes())?;
+        file.sync_all()?;
+        fs::rename(&temp, path)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&temp);
+    }
+    result.map_err(|e| e.to_string())
 }
 
 impl System {
@@ -305,6 +313,7 @@ impl System {
                             .and_then(|v| v.as_object())
                             .into_iter()
                             .flatten()
+                            .filter(|(k, _)| valid_variable_name(k))
                             .filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.into())))
                             .collect()
                     };
@@ -620,6 +629,15 @@ fn layer_library_present(manifest: &Path, library: &str, search: &[PathBuf]) -> 
     !library.contains('/') && search.iter().any(|dir| dir.join(path).is_file())
 }
 
+/// Manifest keys end up in environment.d, Steam options and Command::env; accept only POSIX names.
+fn valid_variable_name(name: &str) -> bool {
+    let mut chars = name.chars();
+    chars
+        .next()
+        .is_some_and(|c| c == '_' || c.is_ascii_alphabetic())
+        && chars.all(|c| c == '_' || c.is_ascii_alphanumeric())
+}
+
 fn tokens(value: &str) -> Vec<String> {
     value
         .split([',', ';', ' '])
@@ -721,6 +739,15 @@ mod tests {
             s.read(&SETTINGS[0], &Profile::default()).checked,
             Some(false)
         );
+    }
+    #[test]
+    fn manifest_keys_must_be_variable_names() {
+        for name in ["DISABLE_LAYER_MESA_ANTI_LAG", "_x1"] {
+            assert!(valid_variable_name(name));
+        }
+        for name in ["", "1X", "X\nLD_PRELOAD", "A=B", "A B"] {
+            assert!(!valid_variable_name(name), "{name:?}");
+        }
     }
     #[test]
     fn glthread_accepts_only_driconf_booleans() {

@@ -7,16 +7,16 @@ A Linux desktop application for **Mesa and RADV environment profiles**, built wi
   <img src="docs/images/amdgpu-tuner.png" width="49%" alt="AMDGPU Tuner with the current KDE system theme">
 </p>
 
-*Left: default Material theme. Right: the current KDE system theme. Both are actual application screenshots using the same example profile; available layers and hardware depend on your system.*
+*Left: default Material theme. Right: the current KDE system theme. Both are actual application screenshots using the same example profile and example hardware; available layers and hardware depend on your system.*
 
 ## Features
 
 - Shows inherited environment values and their sources. Unknown driver defaults remain **Automatic / unknown**, rather than being presented as disabled.
 - Per-setting overrides with **Use system** to restore inheritance.
-- Mesa Anti-Lag, OpenGL VSync / threading, VRS, RADV performance and experimental flag requests.
+- Mesa Anti-Lag layer, OpenGL VSync / threading, VRS, RADV performance and experimental flag requests. Mesa 26.3+ RADV has anti-lag built in; the Anti-Lag switch only controls Mesa's separate layer when it is installed.
 - Shows **Low Latency Layer** only when the Korthos layer manifest and its referenced library are present.
 - Launch commands with overrides, copy Steam launch options, or export an `environment.d` file for a future user session.
-- Animated switches, text-sized buttons, and live KDE palette / font-family updates. Other desktops use Slint's light/dark detection and Material colors.
+- Animated switches, a sliding page selector, text-sized buttons, and live KDE palette / font-family updates with a short cross-fade. Motion follows Plasma's animation speed; setting it to instant turns it off. Other desktops use Slint's light/dark detection and Material colors.
 
 ## Requirements
 

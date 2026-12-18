@@ -5,6 +5,7 @@
 - Remove the Graphics Pipeline Library (`RADV_PERFTEST=gpl`) and memory fault (`RADV_DEBUG=nomemfault`) controls: current Mesa documents neither flag. Saved overrides for them are kept but no longer exported.
 - Label values inherited from the application's own session file, and stop writing a flag back into that file after its override was removed.
 - Enable a Vulkan layer with the value from its manifest's `enable_environment`, instead of always `1`.
+- Do not pass the AppImage runtime's `APPIMAGE`, `APPDIR`, `ARGV0` and `OWD` variables to applications launched from the AppImage.
 
 ## 0.1.2 — 2026-11-06
 

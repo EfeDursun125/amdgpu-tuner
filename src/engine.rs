@@ -653,6 +653,13 @@ impl System {
         let (program, args) = argv.split_first().ok_or("Enter a command to launch")?;
         let mut command = Command::new(program);
         command.args(args);
+        let exe = env::current_exe().unwrap_or_default();
+        if inside_appimage(&exe, env::var_os("APPDIR").as_deref()) {
+            // The AppImage runtime sets these for this application, not for launched games.
+            for key in APPIMAGE_VARIABLES {
+                command.env_remove(key);
+            }
+        }
         self.changes(profile).apply(&mut command);
         command.spawn().map_err(|e| format!("{program}: {e}"))
     }
@@ -673,6 +680,11 @@ fn layer_library_present(manifest: &Path, library: &str, search: &[PathBuf]) -> 
     }
     // A relative path with directories is relative to the manifest, not the library search path.
     !library.contains('/') && search.iter().any(|dir| dir.join(path).is_file())
+}
+
+const APPIMAGE_VARIABLES: [&str; 4] = ["APPIMAGE", "APPDIR", "ARGV0", "OWD"];
+fn inside_appimage(exe: &Path, appdir: Option<&std::ffi::OsStr>) -> bool {
+    appdir.is_some_and(|dir| !dir.is_empty() && exe.starts_with(dir))
 }
 
 /// Reverses the backslash escaping write_session uses inside double quotes.
@@ -814,6 +826,14 @@ mod tests {
         assert_eq!(changes.set["ENABLE_LAYER_MESA_ANTI_LAG"], "yes");
         assert_eq!(changes.set["OTHER_ENABLE"], "on");
         assert_eq!(s.read(&SETTINGS[0], &on).checked, Some(true));
+    }
+    #[test]
+    fn appimage_variables_belong_to_the_appimage_only() {
+        let exe = Path::new("/tmp/.mount_abc/usr/bin/amdgpu-tuner");
+        assert!(inside_appimage(exe, Some("/tmp/.mount_abc".as_ref())));
+        assert!(!inside_appimage(exe, Some("/tmp/.mount_other".as_ref())));
+        assert!(!inside_appimage(exe, Some("".as_ref())));
+        assert!(!inside_appimage(exe, None));
     }
     #[test]
     fn manifest_keys_must_be_variable_names() {

@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { MaterialWindow, MaterialPalette, Switch, ScrollView, TextField } from "@material";
 export { MaterialPalette } from "@material";
-import { Metrics, ActionButton, SectionTitle } from "controls.slint";
+import { Metrics, Motion, ActionButton, SectionTitle } from "controls.slint";
+export { Motion } from "controls.slint";
 
 export struct SettingRow {
     title: string,
@@ -23,6 +24,7 @@ component Label inherits Text {
     font-size: 14px;
     overflow: elide;
     vertical-alignment: center;
+    animate color { duration: Motion.theme; }
 }
 component NavItem inherits Rectangle {
     in property <string> label;
@@ -46,7 +48,7 @@ component SettingCard inherits Rectangle {
     changed data => { control.checked = root.data.checked; }
     height: content.min-height;
     border-radius: Metrics.radius;
-    background: MaterialPalette.surface_container;
+    background: MaterialPalette.surface_container; animate background { duration: Motion.theme; }
     content := VerticalLayout {
         // Measured to the capitals of the title and the baseline of the source line.
         padding: Metrics.inset; padding-top: 15px; padding-bottom: 20px; spacing: 8px;
@@ -78,7 +80,7 @@ component SettingCard inherits Rectangle {
                     accessible-role: button;
                     accessible-label: root.data.title + " · automatic, activate to enable";
                     accessible-action-default => { root.toggle(true); }
-                    background: MaterialPalette.surface_container_highest;
+                    background: MaterialPalette.surface_container_highest; animate background { duration: Motion.theme; }
                     border-width: 1px; border-color: MaterialPalette.outline;
                     Label { text: "?"; horizontal-alignment: center; color: MaterialPalette.on_surface_variant; }
                     TouchArea { mouse-cursor: pointer; clicked => { root.toggle(true); } }
@@ -90,7 +92,7 @@ component SettingCard inherits Rectangle {
             height: 24px; spacing: 8px;
             Rectangle {
                 width: badge.preferred-width + 14px; height: 24px; border-radius: 8px;
-                background: root.data.manual ? MaterialPalette.primary_container : MaterialPalette.surface_container_highest;
+                background: root.data.manual ? MaterialPalette.primary_container : MaterialPalette.surface_container_highest; animate background { duration: Motion.theme; }
                 badge := Label { text: root.data.manual ? "MANUAL" : "INHERITED"; font-size: 10px; font-weight: 600; horizontal-alignment: center; color: root.data.manual ? MaterialPalette.on_primary_container : MaterialPalette.on_surface_variant; }
             }
             Label { text: root.data.state; font-size: 12px; color: root.data.known && root.data.checked ? MaterialPalette.primary : MaterialPalette.on_surface_variant; }
@@ -135,7 +137,7 @@ export component AppWindow inherits MaterialWindow {
     HorizontalLayout {
         spacing: 0px;
         Rectangle {
-            width: 240px; background: MaterialPalette.surface_container_low;
+            width: 240px; background: MaterialPalette.surface_container_low; animate background { duration: Motion.theme; }
             VerticalLayout {
                 padding: 16px; spacing: 8px;
                 Rectangle {
@@ -153,7 +155,7 @@ export component AppWindow inherits MaterialWindow {
                 NavItem { label: "System & sources"; icon: @image-url("icons/system.svg"); active: root.page == 2; clicked => { root.page = 2; } }
                 Rectangle { vertical-stretch: 1; }
                 Rectangle {
-                    height: theme-content.min-height; border-radius: Metrics.radius; background: MaterialPalette.surface_container;
+                    height: theme-content.min-height; border-radius: Metrics.radius; background: MaterialPalette.surface_container; animate background { duration: Motion.theme; }
                     theme-content := VerticalLayout {
                         padding: 20px; spacing: 8px;
                         Label { text: "Detected Theme:"; font-size: 10px; font-weight: 600; color: MaterialPalette.primary; }
@@ -164,7 +166,7 @@ export component AppWindow inherits MaterialWindow {
             }
         }
         Rectangle {
-            background: MaterialPalette.surface;
+            background: MaterialPalette.surface; animate background { duration: Motion.theme; }
             VerticalLayout {
                 padding: Metrics.inset; spacing: Metrics.gap;
                 Rectangle {
@@ -178,7 +180,7 @@ export component AppWindow inherits MaterialWindow {
                 }
                 if root.page == 0 : Rectangle {
                     // Keep following cards on the 4px grid at 100/125/150% scale.
-                    height: max(96px, ceil(hero-content.min-height / 4px) * 4px); border-radius: Metrics.radius; background: MaterialPalette.primary_container;
+                    height: max(96px, ceil(hero-content.min-height / 4px) * 4px); border-radius: Metrics.radius; background: MaterialPalette.primary_container; animate background { duration: Motion.theme; }
                     hero-content := HorizontalLayout {
                         padding: Metrics.inset; spacing: 16px;
                         VerticalLayout { spacing: 8px;
@@ -232,7 +234,7 @@ export component AppWindow inherits MaterialWindow {
                             alignment: start;
                             spacing: Metrics.gap;
                             Rectangle {
-                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; height: launch-content.min-height;
+                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; animate background { duration: Motion.theme; } height: launch-content.min-height;
                                 launch-content := VerticalLayout { padding: Metrics.inset; padding-top: Metrics.title-inset; spacing: Metrics.gap;
                                     SectionTitle { number: "01"; text: "Launch with this profile"; }
                                     TextField { height: 80px; text <=> root.command; label: "Command and arguments · e.g. vkcube"; supporting-text: "No shell is executed. Quote paths containing spaces."; accepted(text) => { root.launch-command(text); } }
@@ -240,7 +242,7 @@ export component AppWindow inherits MaterialWindow {
                                 }
                             }
                             Rectangle {
-                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; height: steam-content.min-height;
+                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; animate background { duration: Motion.theme; } height: steam-content.min-height;
                                 steam-content := VerticalLayout { padding: Metrics.inset; padding-top: Metrics.title-inset; spacing: Metrics.gap;
                                     SectionTitle { number: "02"; text: "Steam launch options"; }
                                     TextField { height: 56px; text: root.steam-line; read-only: true; label: "Game → Properties → Launch options"; }
@@ -248,7 +250,7 @@ export component AppWindow inherits MaterialWindow {
                                 }
                             }
                             Rectangle {
-                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; height: session-content.min-height;
+                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; animate background { duration: Motion.theme; } height: session-content.min-height;
                                 session-content := VerticalLayout { padding: Metrics.inset; padding-top: Metrics.title-inset; spacing: Metrics.gap;
                                     SectionTitle { number: "03"; text: "Apply to your user session"; }
                                     Label { text: "Writes ~/.config/environment.d/90-amdgpu-tuner.conf for the next systemd user session. If a Vulkan layer's disable variable is inherited, use Launch or Steam options to remove it. Desktop propagation depends on the session manager. Running games are unchanged."; wrap: word-wrap; color: MaterialPalette.on_surface_variant; min-height: max(60px, self.preferred-height); }
@@ -265,7 +267,7 @@ export component AppWindow inherits MaterialWindow {
                         horizontal-scrollbar-policy: always-off;
                         VerticalLayout { spacing: 16px;
                             Rectangle {
-                                height: info-content.min-height; border-radius: Metrics.radius; background: MaterialPalette.primary_container;
+                                height: info-content.min-height; border-radius: Metrics.radius; background: MaterialPalette.primary_container; animate background { duration: Motion.theme; }
                                 info-content := VerticalLayout { padding: Metrics.inset; padding-top: 18px; padding-bottom: 21px; spacing: 8px;
                                     Label { height: 28px; text: "Unset does not mean off"; font-size: 20px; color: MaterialPalette.on_primary_container; }
                                     Label { text: "Driver defaults, hardware, drirc and game profiles can affect behavior. Requesting a flag does not prove a feature is active."; wrap: word-wrap; color: MaterialPalette.on_primary_container; min-height: self.preferred-height; }
@@ -273,13 +275,13 @@ export component AppWindow inherits MaterialWindow {
                             }
                             Rectangle {
                                 height: report.preferred-height + 2 * Metrics.inset;
-                                border-radius: Metrics.radius; background: MaterialPalette.surface_container;
-                                report := Text { x: Metrics.inset; y: Metrics.inset - 3px; width: parent.width - 2 * Metrics.inset; height: self.preferred-height; text: root.environment-report; wrap: word-wrap; color: MaterialPalette.on_surface_variant; font-size: 13px; }
+                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; animate background { duration: Motion.theme; }
+                                report := Text { x: Metrics.inset; y: Metrics.inset - 3px; width: parent.width - 2 * Metrics.inset; height: self.preferred-height; text: root.environment-report; wrap: word-wrap; color: MaterialPalette.on_surface_variant; font-size: 13px; animate color { duration: Motion.theme; } }
                             }
                         }
                     }
                 }
-                Rectangle { height: 1px; background: MaterialPalette.outline_variant; }
+                Rectangle { height: 1px; background: MaterialPalette.outline_variant; animate background { duration: Motion.theme; } }
                 HorizontalLayout {
                     height: 40px; spacing: Metrics.gap;
                     ActionButton { text: "Restore all to system"; enabled: root.manual-count > 0; clicked => { root.reset-all(); } }

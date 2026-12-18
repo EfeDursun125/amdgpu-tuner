@@ -198,6 +198,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     update(&ui, &state.borrow());
     theme::apply(&ui);
+    // Later palette changes cross-fade; the first one must not.
+    let weak = ui.as_weak();
+    slint::Timer::single_shot(std::time::Duration::from_millis(500), move || {
+        if let Some(ui) = weak.upgrade() {
+            ui.global::<Motion>().set_ready(true);
+        }
+    });
     if args.first().is_some_and(|s| s == "--screenshot") && args.len() >= 3 {
         let page = args[2].parse::<i32>()?;
         if !(0..=2).contains(&page) {

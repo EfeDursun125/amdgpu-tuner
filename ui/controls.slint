@@ -3,6 +3,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { MaterialPalette, MaterialText, MaterialTypography, StateLayerArea, MaterialAnimations } from "@material";
 
+// ui-polish motion. Plasma's animation speed scales every duration (0 = instant).
+export global Motion {
+    in-out property <float> factor: 1;
+    // Off until the first palette is applied, so the window doesn't fade in from Material's default colours.
+    in-out property <bool> ready;
+    out property <duration> fast: 150ms * self.factor;
+    out property <duration> medium: 250ms * self.factor;
+    out property <duration> theme: self.ready ? 250ms * self.factor : 0ms;
+}
+
 export global Metrics {
     out property <length> inset: 24px;
     out property <length> gap: 16px;
@@ -63,6 +73,6 @@ export component SectionTitle inherits Rectangle {
     in property <string> number;
     in property <string> text;
     height: 28px;
-    Text { x: 0px; y: 0px; width: 28px; height: root.height; text: root.number; color: MaterialPalette.on_surface_variant; font-size: 18px; vertical-alignment: center; }
-    Text { x: 40px; y: 0px; width: root.width - 40px; height: root.height; text: root.text; color: MaterialPalette.on_surface; font-size: 18px; font-weight: 600; vertical-alignment: center; overflow: elide; }
+    Text { x: 0px; y: 0px; width: 28px; height: root.height; text: root.number; color: MaterialPalette.on_surface_variant; font-size: 18px; vertical-alignment: center; animate color { duration: Motion.theme; } }
+    Text { x: 40px; y: 0px; width: root.width - 40px; height: root.height; text: root.text; color: MaterialPalette.on_surface; font-size: 18px; font-weight: 600; vertical-alignment: center; overflow: elide; animate color { duration: Motion.theme; } }
 }

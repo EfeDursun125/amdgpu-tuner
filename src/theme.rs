@@ -1,7 +1,7 @@
 // Copyright (C) 2026 EfeDursun125
 // This file is part of AMDGPU Tuner; see NOTICE and LICENSE.
 // SPDX-License-Identifier: GPL-3.0-only
-use crate::{AppWindow, MaterialPalette};
+use crate::{AppWindow, MaterialPalette, Motion};
 use slint::{Color, ComponentHandle};
 use std::{collections::BTreeMap, fs};
 
@@ -61,6 +61,14 @@ pub fn apply(ui: &AppWindow) {
             .and_then(|v| color(v))
             .unwrap_or(fallback)
     };
+    // Plasma's animation speed slider; 0 means instant.
+    let factor = lookup("KDE", "AnimationDurationFactor")
+        .and_then(|v| v.parse::<f32>().ok())
+        .filter(|v| v.is_finite())
+        .map_or(1., |v| v.clamp(0., 4.));
+    if ui.global::<Motion>().get_factor() != factor {
+        ui.global::<Motion>().set_factor(factor);
+    }
     let Some(background) = lookup("Colors:Window", "BackgroundNormal").and_then(|v| color(v))
     else {
         ui.set_theme_name("System light / dark theme".into());

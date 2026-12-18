@@ -50,7 +50,7 @@ pub static SETTINGS: &[Setting] = &[
         variable: "ENABLE_LAYER_MESA_ANTI_LAG",
         kind: Kind::Layer("VK_LAYER_MESA_anti_lag"),
         group: 0,
-        description: "Vulkan Anti-Lag layer. The application must use the extension.",
+        description: "Mesa's Vulkan layer; Mesa 26.3+ RADV has it built in. The application must use it.",
     },
     Setting {
         id: "low-latency",
@@ -372,8 +372,11 @@ impl System {
                 let Some(layer) = self.layers.iter().find(|l| l.name == name) else {
                     return Reading {
                         checked: profile.overrides.get(setting.id).copied(),
-                        label: "Layer not found · profile request only".into(),
-                        source: format!("{} · an override can be requested", setting.variable),
+                        label: "Layer not installed · this variable has no effect here".into(),
+                        source: format!(
+                            "{} only controls Mesa's anti-lag layer · Mesa 26.3+ RADV supports VK_AMD_anti_lag without it",
+                            setting.variable
+                        ),
                     };
                 };
                 let disabled = layer

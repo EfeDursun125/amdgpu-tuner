@@ -48,7 +48,8 @@ component SettingCard inherits Rectangle {
     callback toggle(bool);
     callback inherit;
     changed data => { control.checked = root.data.checked; }
-    height: content.min-height;
+    // Whole pixels at 125% and 150% scale; the extra goes to the description.
+    height: ceil(content.min-height / 4px) * 4px;
     border-radius: Metrics.radius;
     background: MaterialPalette.surface_container; animate background { duration: Motion.theme; }
     content := VerticalLayout {
@@ -251,7 +252,7 @@ export component AppWindow inherits MaterialWindow {
                             alignment: start;
                             spacing: Metrics.gap;
                             Rectangle {
-                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; animate background { duration: Motion.theme; } height: launch-content.min-height;
+                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; animate background { duration: Motion.theme; } height: ceil(launch-content.min-height / 4px) * 4px;
                                 launch-content := VerticalLayout { padding: Metrics.inset; padding-top: Metrics.title-inset; spacing: Metrics.gap;
                                     SectionTitle { number: "01"; text: "Launch with this profile"; }
                                     TextField { height: 80px; text <=> root.command; label: "Command and arguments · e.g. vkcube"; supporting-text: "No shell is executed. Quote paths containing spaces."; accepted(text) => { root.launch-command(text); } }
@@ -259,7 +260,7 @@ export component AppWindow inherits MaterialWindow {
                                 }
                             }
                             Rectangle {
-                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; animate background { duration: Motion.theme; } height: steam-content.min-height;
+                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; animate background { duration: Motion.theme; } height: ceil(steam-content.min-height / 4px) * 4px;
                                 steam-content := VerticalLayout { padding: Metrics.inset; padding-top: Metrics.title-inset; spacing: Metrics.gap;
                                     SectionTitle { number: "02"; text: "Steam launch options"; }
                                     TextField { height: 56px; text: root.steam-line; read-only: true; label: "Game → Properties → Launch options"; }
@@ -267,7 +268,7 @@ export component AppWindow inherits MaterialWindow {
                                 }
                             }
                             Rectangle {
-                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; animate background { duration: Motion.theme; } height: session-content.min-height;
+                                border-radius: Metrics.radius; background: MaterialPalette.surface_container; animate background { duration: Motion.theme; } height: ceil(session-content.min-height / 4px) * 4px;
                                 session-content := VerticalLayout { padding: Metrics.inset; padding-top: Metrics.title-inset; spacing: Metrics.gap;
                                     SectionTitle { number: "03"; text: "Apply to your user session"; }
                                     Label { text: "Writes ~/.config/environment.d/90-amdgpu-tuner.conf for the next systemd user session. If a Vulkan layer's disable variable is inherited, use Launch or Steam options to remove it. Desktop propagation depends on the session manager. Running games are unchanged."; wrap: word-wrap; color: MaterialPalette.on_surface_variant; min-height: max(60px, self.preferred-height); }
@@ -284,7 +285,7 @@ export component AppWindow inherits MaterialWindow {
                         horizontal-scrollbar-policy: always-off;
                         VerticalLayout { spacing: 16px;
                             Rectangle {
-                                height: info-content.min-height; border-radius: Metrics.radius; background: MaterialPalette.primary_container; animate background { duration: Motion.theme; }
+                                height: ceil(info-content.min-height / 4px) * 4px; border-radius: Metrics.radius; background: MaterialPalette.primary_container; animate background { duration: Motion.theme; }
                                 info-content := VerticalLayout { padding: Metrics.inset; padding-top: 18px; padding-bottom: 21px; spacing: 8px;
                                     Label { height: 28px; text: "Unset does not mean off"; font-size: 20px; color: MaterialPalette.on_primary_container; }
                                     Label { text: "Driver defaults, hardware, drirc and game profiles can affect behavior. Requesting a flag does not prove a feature is active."; wrap: word-wrap; color: MaterialPalette.on_primary_container; min-height: self.preferred-height; }
